@@ -93,6 +93,8 @@ services:
     - 8090:8090
     environment:
       CODE_URL: https://raw.githubusercontent.com/abtkare/rashih-app/main/rashih-api.zip
+      # رقم الإصدار: تغييره مع كل تحديث يجعل Docker Manager يعيد إنشاء rashih-api فينزّل الكود الجديد عند إعادة النشر.
+      CODE_REV: '0.2.0'
       NODE_ENV: production
       PORT: '8090'
       LOG_LEVEL: info
