@@ -1,5 +1,6 @@
 # رشّح (Rashih) — Docker Compose لـ VPS هوستنجر (Compose from URL، اسم المشروع: rashih)
 # منفذ خارجي واحد 8090، وWatchtower معطّل، والأسرار تولَّد على الخادم.
+# مستندات التوثيق (الجلسة 3) في /srv/uploads داخل المجلد الدائم rashih_app، وتُنسخ يومياً مع القاعدة إلى rashih_backups.
 services:
   rashih-secrets:
     image: alpine:3.20
@@ -94,7 +95,7 @@ services:
     environment:
       CODE_URL: https://raw.githubusercontent.com/abtkare/rashih-app/main/rashih-api.zip
       # رقم الإصدار: تغييره مع كل تحديث يجعل Docker Manager يعيد إنشاء rashih-api فينزّل الكود الجديد عند إعادة النشر.
-      CODE_REV: '0.2.0'
+      CODE_REV: '0.3.0'
       NODE_ENV: production
       PORT: '8090'
       LOG_LEVEL: info
@@ -131,11 +132,12 @@ services:
     volumes:
     - rashih_backups:/backups
     - rashih_secrets:/run/rashih-secrets:ro
+    - rashih_app:/srv:ro
     command:
     - sh
     - -c
     - >-
-      set -o pipefail; export PGPASSWORD="$$(cat /run/rashih-secrets/db_password)"; while true; do f=/backups/rashih-$$(date +%Y%m%d-%H%M).sql.gz; if pg_dump -h rashih-db -U rashih -d rashih | gzip > "$$f.tmp"; then mv "$$f.tmp" "$$f"; echo "backup ok $$f"; else rm -f "$$f.tmp"; echo "backup FAILED"; fi; find /backups -name 'rashih-*.sql.gz' -mtime +14 -delete; sleep 86400; done
+      set -o pipefail; export PGPASSWORD="$$(cat /run/rashih-secrets/db_password)"; while true; do f=/backups/rashih-$$(date +%Y%m%d-%H%M).sql.gz; if pg_dump -h rashih-db -U rashih -d rashih | gzip > "$$f.tmp"; then mv "$$f.tmp" "$$f"; echo "backup ok $$f"; else rm -f "$$f.tmp"; echo "backup FAILED"; fi; find /backups -name 'rashih-*.sql.gz' -mtime +14 -delete; if [ -d /srv/uploads ]; then u=/backups/uploads-$$(date +%Y%m%d-%H%M).tar.gz; if tar -czf "$$u.tmp" -C /srv uploads; then mv "$$u.tmp" "$$u"; echo "uploads backup ok $$u"; else rm -f "$$u.tmp"; echo "uploads backup FAILED"; fi; fi; find /backups -name 'uploads-*.tar.gz' -mtime +14 -delete; sleep 86400; done
 networks:
   rashih_net:
     name: rashih_net
