@@ -95,7 +95,7 @@ services:
     environment:
       CODE_URL: https://raw.githubusercontent.com/abtkare/rashih-app/main/rashih-api.zip
       # رقم الإصدار: تغييره مع كل تحديث يجعل Docker Manager يعيد إنشاء rashih-api فينزّل الكود الجديد عند إعادة النشر.
-      CODE_REV: '0.9.1'
+      CODE_REV: '0.10.0'
       # الجلسة 8: بصمة رمز صفحة ربط بوابة الدفع (/setup/payments). الرمز نفسه عند المالك فقط، والبصمة لا تكشفه.
       SETUP_CODE_SHA256: '6b4614596115ac89d8b35ac02a49fb8c41595910e4a19a3f612c036043e50cee'
       # الجلسة 9: الوضع التجريبي — رمز الدخول يظهر في التطبيق (لغير الفريق)، وبوابة دفع تجريبية حتى تُربط SwiftPay، وشركات وشواغر تجريبية.
